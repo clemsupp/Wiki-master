@@ -1,0 +1,599 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VibiDou — Collection & Marketplace</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+:root{
+ --bg:#090b12;--panel:#111522;--panel2:#171d2d;--border:#252c40;
+ --text:#f4f5ff;--muted:#858da5;--purple:#9575ff;--blue:#5c9bff;
+ --green:#42d99b;--red:#ff667d;--gold:#ffca65;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+header{height:70px;position:sticky;top:0;z-index:20;background:#0d101bee;backdrop-filter:blur(15px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 5%;gap:30px}
+.logo{font-size:23px;font-weight:900;letter-spacing:-1px;white-space:nowrap}
+.logo span{color:var(--purple)}
+.nav{display:flex;gap:7px;flex:1;overflow:auto}
+.nav button{border:0;background:none;color:var(--muted);padding:11px 13px;border-radius:9px;white-space:nowrap;font-size:13px;font-weight:700}
+.nav button.active,.nav button:hover{background:#25203e;color:white}
+.wallet{background:#211e37;border:1px solid #49406d;padding:10px 15px;border-radius:10px;font-weight:800;color:#d4c5ff;white-space:nowrap;font-size:13px}
+.avatar{width:37px;height:37px;border-radius:12px;background:linear-gradient(135deg,#9b72ff,#4d70ff);display:grid;place-items:center;font-weight:900}
+main{max-width:1450px;margin:auto;padding:35px 5% 80px}
+.page{display:none}.page.active{display:block}
+h1{font-size:30px;letter-spacing:-1px;margin:0 0 8px}
+h2{font-size:19px;margin:0}
+.subtitle{color:var(--muted);font-size:13px;margin-bottom:27px}
+.hero{background:linear-gradient(115deg,#251b49,#171e3c 55%,#172a46);border:1px solid #493c76;border-radius:19px;padding:35px;display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:27px;overflow:hidden}
+.hero h1{font-size:36px}.hero p{color:#c3b9e8;max-width:520px;line-height:1.6}
+.hero-art{font-size:100px;filter:drop-shadow(0 10px 20px #0008)}
+.btn{background:var(--purple);color:white;border:0;border-radius:9px;padding:11px 17px;font-weight:800;font-size:13px}
+.btn:hover{filter:brightness(1.15)}
+.btn.secondary{background:#272d40;color:#e5e8ff;border:1px solid var(--border)}
+.btn.green{background:#168d67}.btn.red{background:#b83753}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:30px}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:19px}
+.stat small{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:25px;margin-top:8px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:28px 0 16px;gap:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:13px;overflow:hidden;cursor:pointer;transition:.2s;position:relative}
+.card:hover{transform:translateY(-4px);border-color:#7160c2}
+.cardimg{height:155px;background:linear-gradient(135deg,#252c47,#151b2a);display:grid;place-items:center;overflow:hidden;position:relative}
+.cardimg img{width:100%;height:100%;object-fit:cover}
+.cardimg .placeholder{font-size:48px}
+.cardbody{padding:12px}
+.cardtitle{font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.carddesc{font-size:10px;color:var(--muted);margin-top:5px;height:25px;overflow:hidden}
+.cardbottom{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.price{font-weight:900;color:#d3c4ff;font-size:12px}
+.rarity{font-size:9px;font-weight:900;padding:5px 7px;border-radius:5px;background:#303749;color:#d4d8e6}
+.r-C{color:#c3c8d6}.r-PC{color:#69dcae}.r-R{color:#64aaff}.r-SR{color:#c18aff}.r-UR{color:#ffcb6b}.r-L{color:#ff789b}
+.tag{position:absolute;top:9px;left:9px;background:#090b12cc;padding:6px 8px;border-radius:6px;font-size:10px;font-weight:900}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:20px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+input,select{background:#171d2b;color:white;border:1px solid var(--border);padding:12px;border-radius:9px;outline:none}
+input:focus,select:focus{border-color:var(--purple)}
+.search{flex:1;min-width:180px}
+.auctions{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.auction{background:var(--panel);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.auction .cardimg{height:165px}
+.auctionbody{padding:15px}
+.auction h3{font-size:14px;margin:0 0 8px}
+.auctionmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin:12px 0}
+.bidline{display:flex;gap:8px}.bidline input{width:100px;min-width:0;flex:1;padding:9px}
+.timer{color:var(--gold);font-weight:800}
+.rowitem{display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid var(--border)}
+.rowitem img{width:55px;height:48px;object-fit:cover;border-radius:7px}
+.rowitem .grow{flex:1;min-width:0}
+.rowitem strong{font-size:13px}.rowitem small{display:block;color:var(--muted);margin-top:5px;font-size:11px}
+.empty{text-align:center;padding:50px 15px;color:var(--muted)}
+.empty b{display:block;font-size:38px;margin-bottom:10px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tabs button{background:var(--panel2);border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:9px 13px;font-size:12px}
+.tabs button.active{background:#302653;color:white;border-color:#6853a8}
+.modal{position:fixed;inset:0;background:#000b;z-index:50;display:none;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}
+.modalbox{width:min(530px,100%);max-height:90vh;overflow:auto;background:#151a29;border:1px solid #373e56;border-radius:17px;padding:22px}
+.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+.close{background:#292f42;border:0;color:white;border-radius:8px;padding:8px 12px}
+.detailimg{height:220px;background:#252b40;border-radius:12px;overflow:hidden;display:grid;place-items:center;margin-bottom:15px}
+.detailimg img{width:100%;height:100%;object-fit:contain}
+.formgroup{display:grid;gap:7px;margin:13px 0}
+.formgroup label{font-size:12px;color:var(--muted)}
+.formgroup input{width:100%}
+.notice{font-size:11px;color:var(--muted);line-height:1.6;margin-top:14px}
+.toast{position:fixed;bottom:25px;right:25px;z-index:90;background:#252d43;border:1px solid #505d7e;padding:14px 19px;border-radius:10px;display:none;box-shadow:0 10px 30px #0008;font-size:13px}
+.toast.show{display:block;animation:fade .2s}
+@keyframes fade{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.progress{height:7px;background:#272e40;border-radius:9px;overflow:hidden;margin-top:12px}
+.progress div{height:100%;background:var(--purple)}
+.leader{display:flex;align-items:center;gap:15px;padding:14px;border-bottom:1px solid var(--border)}
+.rank{font-size:18px;font-weight:900;width:30px}
+.bot{font-size:10px;background:#34314e;color:#c5b7ff;border-radius:5px;padding:4px 6px}
+footer{text-align:center;color:#5f667a;font-size:11px;border-top:1px solid var(--border);padding:25px}
+@media(max-width:750px){
+ header{padding:0 12px;gap:12px;height:62px}.nav{gap:1px}.nav button{padding:9px;font-size:11px}
+ .wallet{padding:8px;font-size:11px}.avatar{display:none}
+ main{padding:25px 14px 60px}.hero{padding:23px}.hero h1{font-size:26px}.hero-art{font-size:65px}
+ .stats{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .cardimg{height:125px}.cardbody{padding:10px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">VIBI<span>DOU</span></div>
+ <nav class="nav">
+  <button class="active" data-page="home">Accueil</button>
+  <button data-page="catalogue">Cartes</button>
+  <button data-page="market">Enchères</button>
+  <button data-page="collection">Collection</button>
+  <button data-page="packs">Paquets</button>
+  <button data-page="ranking">Classement</button>
+ </nav>
+ <div class="wallet">◆ <span id="wallet">10 000</span> WB</div>
+ <div class="avatar">V</div>
+</header>
+
+<main>
+
+<section id="home" class="page active">
+ <div class="hero">
+  <div>
+   <div class="rarity" style="display:inline-block">SAISON 01 · COLLECTION</div>
+   <h1>Bienvenue dans<br>l'univers VibiDou.</h1>
+   <p>Découvre des milliers de sujets, collectionne des cartes rares, développe ton patrimoine et domine le marché des enchères.</p>
+   <button class="btn" onclick="showPage('catalogue')">Explorer les cartes →</button>
+  </div>
+  <div class="hero-art">🃏</div>
+ </div>
+ <div class="stats">
+  <div class="stat"><small>Mon portefeuille</small><strong id="statMoney">10 000 WB</strong></div>
+  <div class="stat"><small>Cartes possédées</small><strong id="statCards">0</strong></div>
+  <div class="stat"><small>Enchères actives</small><strong id="statAuctions">0</strong></div>
+  <div class="stat"><small>Valeur estimée</small><strong id="statValue">0 WB</strong></div>
+ </div>
+ <div class="sectionhead"><h2>Cartes populaires</h2><button class="btn secondary" onclick="showPage('catalogue')">Tout voir</button></div>
+ <div id="homeCards" class="cards"></div>
+ <div class="sectionhead"><h2>Enchères en cours</h2><button class="btn secondary" onclick="showPage('market')">Voir le marché</button></div>
+ <div id="homeAuctions" class="auctions"></div>
+</section>
+
+<section id="catalogue" class="page">
+ <h1>Catalogue des cartes</h1>
+ <p class="subtitle">Explore les articles Wikipédia et découvre leur rareté.</p>
+ <div class="toolbar">
+  <input id="searchInput" class="search" placeholder="Rechercher une carte..." onkeydown="if(event.key==='Enter')searchCards()">
+  <select id="rarityFilter" onchange="renderCatalogue()">
+   <option value="">Toutes les raretés</option>
+   <option value="C">Commune</option><option value="PC">Peu commune</option>
+   <option value="R">Rare</option><option value="SR">Super rare</option>
+   <option value="UR">Ultra rare</option><option value="L">Légendaire</option>
+  </select>
+  <button class="btn" onclick="searchCards()">Rechercher</button>
+ </div>
+ <div class="tabs">
+  <button class="active" onclick="quickSearch('personnalités',this)">Personnalités</button>
+  <button onclick="quickSearch('animaux',this)">Animaux</button>
+  <button onclick="quickSearch('jeux vidéo',this)">Jeux vidéo</button>
+  <button onclick="quickSearch('monuments',this)">Monuments</button>
+  <button onclick="quickSearch('sports',this)">Sports</button>
+  <button onclick="quickSearch('sciences',this)">Sciences</button>
+  <button onclick="quickSearch('histoire',this)">Histoire</button>
+  <button onclick="quickSearch('pays',this)">Pays</button>
+ </div>
+ <div id="catalogueCards" class="cards"></div>
+ <div id="catalogueStatus" class="empty">Recherche des cartes disponibles...</div>
+ <div style="text-align:center;margin:25px"><button class="btn secondary" onclick="loadMore()">Charger plus de cartes</button></div>
+</section>
+
+<section id="market" class="page">
+ <h1>Marché des enchères</h1>
+ <p class="subtitle">Les vendeurs et acheteurs sont des robots simulés. Les enchères utilisent uniquement des WikiBidous fictifs.</p>
+ <div class="stats">
+  <div class="stat"><small>Enchères actives</small><strong id="marketCount">0</strong></div>
+  <div class="stat"><small>Mes enchères</small><strong id="myBids">0</strong></div>
+  <div class="stat"><small>Transactions simulées</small><strong id="transactions">0</strong></div>
+  <div class="stat"><small>Prix moyen</small><strong id="averagePrice">0 WB</strong></div>
+ </div>
+ <div class="toolbar">
+  <input id="marketSearch" class="search" placeholder="Rechercher sur le marché..." oninput="renderMarket()">
+  <select id="marketSort" onchange="renderMarket()">
+   <option value="ending">Fin prochaine</option>
+   <option value="price">Prix croissant</option>
+   <option value="high">Prix décroissant</option>
+  </select>
+  <button class="btn" onclick="openSell()">+ Vendre une carte</button>
+ </div>
+ <div id="marketAuctions" class="auctions"></div>
+</section>
+
+<section id="collection" class="page">
+ <h1>Ma collection</h1>
+ <p class="subtitle">Toutes les cartes que tu as obtenues ou achetées.</p>
+ <div class="stats">
+  <div class="stat"><small>Cartes uniques</small><strong id="colUnique">0</strong></div>
+  <div class="stat"><small>Cartes au total</small><strong id="colTotal">0</strong></div>
+  <div class="stat"><small>Valeur estimée</small><strong id="colValue">0 WB</strong></div>
+  <div class="stat"><small>Légendaires</small><strong id="colLeg">0</strong></div>
+ </div>
+ <div class="toolbar">
+  <input class="search" id="collectionSearch" placeholder="Chercher dans ma collection..." oninput="renderCollection()">
+  <select id="collectionFilter" onchange="renderCollection()">
+   <option value="">Toutes les cartes</option><option value="L">Légendaires</option>
+   <option value="UR">Ultra rares</option><option value="SR">Super rares</option>
+  </select>
+ </div>
+ <div id="collectionCards" class="cards"></div>
+</section>
+
+<section id="packs" class="page">
+ <h1>Ouverture de paquets</h1>
+ <p class="subtitle">Tente de découvrir de nouvelles cartes et complète ton album.</p>
+ <div class="hero">
+  <div><h1>Le paquet mystère</h1><p>Chaque paquet contient 5 cartes. Les raretés sont calculées à partir de la popularité des articles Wikipédia.</p><button class="btn" onclick="openPack()">Ouvrir un paquet gratuit</button></div>
+  <div class="hero-art">🎁</div>
+ </div>
+ <div class="stats">
+  <div class="stat"><small>Paquets ouverts</small><strong id="packsOpened">0</strong></div>
+  <div class="stat"><small>Cartes découvertes</small><strong id="packDiscoveries">0</strong></div>
+  <div class="stat"><small>Dernière découverte</small><strong id="lastDiscovery">—</strong></div>
+  <div class="stat"><small>Coût</small><strong>GRATUIT</strong></div>
+ </div>
+ <h2>Dernier paquet</h2>
+ <div id="packResults" class="cards" style="margin-top:17px"><div class="empty">Ouvre ton premier paquet !</div></div>
+</section>
+
+<section id="ranking" class="page">
+ <h1>Classement général</h1>
+ <p class="subtitle">Découvre les meilleurs collectionneurs du monde VibiDou.</p>
+ <div class="panel">
+  <div id="leaderboard"></div>
+ </div>
+</section>
+
+<section id="profile" class="page">
+ <h1>Mon profil</h1>
+ <p class="subtitle">Gère ton compte et consulte ton historique.</p>
+ <div class="panel">
+  <div class="formgroup"><label>Pseudonyme</label><input id="username" maxlength="20"></div>
+  <button class="btn" onclick="saveProfile()">Enregistrer</button>
+  <div class="sectionhead"><h2>Historique des transactions</h2></div>
+  <div id="history"></div>
+  <p class="notice">Toutes les données sont sauvegardées dans le navigateur. Ce prototype ne possède pas de compte en ligne.</p>
+ </div>
+</section>
+
+</main>
+
+<footer>VIBIDOU · Jeu de collection fictif · WikiBidous sans valeur réelle · Non affilié à Wikipédia.</footer>
+
+<div class="modal" id="modal">
+ <div class="modalbox">
+  <div class="modalhead"><h2 id="modalTitle">Détails</h2><button class="close" onclick="closeModal()">✕</button></div>
+  <div id="modalContent"></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.floor(n).toLocaleString('fr-FR');
+const RARITIES=[
+ {id:'C',name:'Commune',price:8},
+ {id:'PC',name:'Peu commune',price:18},
+ {id:'R',name:'Rare',price:55},
+ {id:'SR',name:'Super rare',price:180},
+ {id:'UR',name:'Ultra rare',price:700},
+ {id:'L',name:'Légendaire',price:3500}
+];
+const emojis=['🌌','🏛️','🦁','⚽','🎮','🌍','🚀','🎨'];
+let db=JSON.parse(localStorage.getItem('vibidou_db')||'null');
+if(!db)db={
+ money:10000,username:'Collectionneur',collection:{},auctions:[],
+ history:[],transactions:0,packs:0,favorites:[],myBids:[]
+};
+let catalogue=[],searchOffset=0,searchTerm='',timer=null;
+function save(){localStorage.setItem('vibidou_db',JSON.stringify(db));updateStats()}
+function notify(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2500)}
+function showPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ $(id).classList.add('active');
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+ if(id==='market')renderMarket();
+ if(id==='collection')renderCollection();
+ if(id==='ranking')renderRanking();
+ if(id==='profile')renderProfile();
+ window.scrollTo(0,0);
+}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+function rarityFromViews(v){
+ if(v>=20000)return 'L';if(v>=5000)return 'UR';if(v>=1000)return 'SR';
+ if(v>=250)return 'R';if(v>=50)return 'PC';return 'C';
+}
+function rarity(id){return RARITIES.find(r=>r.id===id)||RARITIES[0]}
+function cardPrice(c){return c.price||rarity(c.rarity).price}
+function imageHTML(c){return c.image?`<img src="${c.image}" loading="lazy" onerror="this.style.display='none'">`:`<div class="placeholder">${emojis[c.title.length%emojis.length]}</div>`}
+function cardHTML(c){
+ let owned=db.collection[c.id]||0;
+ return `<div class="card" onclick="openCard('${esc(c.id)}')">
+ <div class="cardimg">${imageHTML(c)}<span class="tag">${c.rarity}</span></div>
+ <div class="cardbody"><div class="cardtitle">${esc(c.title)}</div>
+ <div class="carddesc">${esc(c.description||'Article Wikipédia')}</div>
+ <div class="cardbottom"><span class="rarity r-${c.rarity}">${rarity(c.rarity).name}</span><span class="price">${fmt(cardPrice(c))} WB</span></div>
+ ${owned?`<div class="carddesc">Possédée : ${owned}</div>`:''}</div></div>`;
+}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function searchWiki(term,offset=0){
+ $('catalogueStatus').textContent='Recherche en cours...';
+ try{
+ let url='https://fr.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(term)+'&gsrlimit=30&gsroffset='+offset+'&gsrnamespace=0&prop=pageimages|extracts&piprop=thumbnail&pithumbsize=450&exintro=1&explaintext=1&format=json&origin=*';
+ let res=await fetch(url);let data=await res.json();
+ let pages=Object.values(data.query?.pages||{});
+ let cards=pages.map(p=>{
+ let title=p.title;
+ return {id:String(p.pageid),title,description:(p.extract||'').slice(0,100),
+ image:p.thumbnail?.source||'',rarity:'C',price:8,url:'https://fr.wikipedia.org/?curid='+p.pageid};
+ });
+ await Promise.all(cards.map(async c=>{
+  try{
+   let d=new Date();let end=d.toISOString().slice(0,10).replace(/-/g,'') ;
+   let start=new Date(d.getTime()-30*86400000).toISOString().slice(0,10).replace(/-/g,'');
+   let u=`https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/fr.wikipedia/all-access/user/${encodeURIComponent(c.title)}/daily/${start}/${end}`;
+   let r=await fetch(u);let j=await r.json();
+   let views=(j.items||[]).reduce((a,b)=>a+b.views,0);
+   c.rarity=rarityFromViews(views/30);c.views=views;
+   c.price=rarity(c.rarity).price;
+  }catch(e){}
+ }));
+ return cards;
+ }catch(e){notify('Impossible de contacter Wikipédia. Vérifie ta connexion.');return []}
+}
+async function searchCards(){
+ searchTerm=$('searchInput').value.trim()||'articles populaires';
+ searchOffset=0;
+ catalogue=await searchWiki(searchTerm,0);
+ renderCatalogue();
+}
+async function quickSearch(term,btn){
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+ $('searchInput').value=term;
+ await searchCards();
+}
+async function loadMore(){
+ searchOffset+=30;
+ let more=await searchWiki(searchTerm,searchOffset);
+ catalogue=[...catalogue,...more];renderCatalogue();
+}
+function renderCatalogue(){
+ let f=$('rarityFilter').value;
+ let list=catalogue.filter(c=>!f||c.rarity===f);
+ $('catalogueCards').innerHTML=list.map(cardHTML).join('');
+ $('catalogueStatus').textContent=list.length?`${list.length} cartes affichées`:'Aucune carte trouvée.';
+}
+function remember(c){if(!catalogue.some(x=>x.id===c.id))catalogue.push(c)}
+function addCard(c,n=1){
+ remember(c);db.collection[c.id]=(db.collection[c.id]||0)+n;save();
+}
+function openCard(id){
+ let c=catalogue.find(x=>x.id===id)||Object.values(db.collectionData||{}).find(x=>x.id===id);
+ if(!c){
+ let owned=Object.keys(db.collection).find(x=>x===id);
+ c={id,title:'Carte '+id,rarity:'C',price:8};
+ }
+ let count=db.collection[c.id]||0;
+ $('modalTitle').textContent=c.title;
+ $('modalContent').innerHTML=`
+ <div class="detailimg">${imageHTML(c)}</div>
+ <h2>${esc(c.title)}</h2>
+ <p class="subtitle">${esc(c.description||'Carte Wikipédia')}</p>
+ <div class="stats" style="grid-template-columns:repeat(2,1fr)">
+ <div class="stat"><small>Rareté</small><strong class="r-${c.rarity}">${rarity(c.rarity).name}</strong></div>
+ <div class="stat"><small>Valeur estimée</small><strong>${fmt(cardPrice(c))} WB</strong></div></div>
+ <p class="notice">Cette carte est possédée en ${count} exemplaire(s).</p>
+ <button class="btn" onclick="buyFromCatalogue('${esc(c.id)}')">Acheter · ${fmt(cardPrice(c))} WB</button>
+ <button class="btn secondary" onclick="favorite('${esc(c.id)}')">☆ Favori</button>
+ ${c.url?`<p><a style="color:#a994ff" target="_blank" href="${c.url}">Consulter l'article Wikipédia ↗</a></p>`:''}`;
+ $('modal').classList.add('show');
+}
+function buyFromCatalogue(id){
+ let c=catalogue.find(x=>x.id===id);if(!c)return;
+ if(db.money<cardPrice(c)){notify('Pas assez de WikiBidous !');return}
+ db.money-=cardPrice(c);addCard(c);db.history.unshift(`Achat de ${c.title} · ${fmt(cardPrice(c))} WB`);
+ save();closeModal();notify('Carte ajoutée à ta collection !');renderCollection();
+}
+function favorite(id){
+ if(db.favorites.includes(id))db.favorites=db.favorites.filter(x=>x!==id);
+ else db.favorites.push(id);
+ save();notify('Favoris mis à jour');
+}
+function renderCollection(){
+ let entries=Object.entries(db.collection);
+ $('colUnique').textContent=entries.length;
+ $('colTotal').textContent=entries.reduce((a,b)=>a+b[1],0);
+ let all=entries.map(([id,n])=>catalogue.find(c=>c.id===id)||{id,title:'Carte '+id,rarity:'C',price:8});
+ $('colValue').textContent=fmt(all.reduce((a,c)=>a+cardPrice(c)*(db.collection[c.id]||0),0))+' WB';
+ $('colLeg').textContent=all.filter(c=>c.rarity==='L').length;
+ let q=$('collectionSearch').value.toLowerCase(),f=$('collectionFilter').value;
+ all=all.filter(c=>(c.title||'').toLowerCase().includes(q)&&(!f||c.rarity===f));
+ $('collectionCards').innerHTML=all.length?all.map(cardHTML).join(''):'<div class="empty">Ta collection est vide. Explore les cartes !</div>';
+}
+function updateStats(){
+ $('wallet').textContent=fmt(db.money);
+ $('statMoney').textContent=fmt(db.money)+' WB';
+ let entries=Object.entries(db.collection);
+ $('statCards').textContent=entries.reduce((a,b)=>a+b[1],0);
+ $('statValue').textContent=fmt(entries.reduce((a,[id,n])=>a+n*8,0))+' WB';
+ $('statAuctions').textContent=db.auctions.filter(a=>a.end>Date.now()).length;
+ $('marketCount').textContent=db.auctions.filter(a=>a.end>Date.now()).length;
+ $('myBids').textContent=db.myBids.length;
+ $('transactions').textContent=db.transactions;
+ $('packsOpened').textContent=db.packs;
+ $('packDiscoveries').textContent=entries.reduce((a,b)=>a+b[1],0);
+ $('colUnique').textContent=entries.length;
+}
+function makeBots(){
+ return ['PixelFox','WikiKing','NovaCards','BotAtlas','MisterBid','CardMaster','LunaTrade','CollectorX','WikiDragon','GoldenBot','Nebula','RarityHunter','EchoCards'];
+}
+const bots=makeBots();
+function randomBot(){return bots[Math.floor(Math.random()*bots.length)]}
+function randomCard(){
+ let list=catalogue.length?catalogue:defaultCards;
+ return {...list[Math.floor(Math.random()*list.length)]};
+}
+const defaultCards=[
+ {id:'1',title:'Tour Eiffel',description:'Monument de Paris',rarity:'L',price:3500,image:'https://upload.wikimedia.org/wikipedia/commons/a/a8/Tour_Eiffel_Wikimedia_Commons.jpg'},
+ {id:'2',title:'Jupiter',description:'La plus grande planète du système solaire',rarity:'UR',price:700,image:'https://upload.wikimedia.org/wikipedia/commons/e/e2/Jupiter.jpg'},
+ {id:'3',title:'Lion',description:'Grand félin',rarity:'SR',price:180,image:'https://upload.wikimedia.org/wikipedia/commons/7/73/Lion_waiting_in_Namibia.jpg'},
+ {id:'4',title:'Napoléon Ier',description:'Empereur des Français',rarity:'L',price:3500,image:'https://upload.wikimedia.org/wikipedia/commons/5/5f/Jacques-Louis_David_-_The_Emperor_Napoleon_in_His_Study_at_the_Tuileries_-_Google_Art_Project.jpg'},
+ {id:'5',title:'Minecraft',description:'Jeu vidéo de construction',rarity:'UR',price:700,image:'https://upload.wikimedia.org/wikipedia/en/5/51/Minecraft_cover.png'},
+ {id:'6',title:'Axolotl',description:'Amphibien mexicain',rarity:'UR',price:700,image:'https://upload.wikimedia.org/wikipedia/commons/0/0c/Axolotl_ganz.jpg'},
+ {id:'7',title:'La Joconde',description:'Peinture de Léonard de Vinci',rarity:'L',price:3500,image:'https://upload.wikimedia.org/wikipedia/commons/6/6a/Mona_Lisa.jpg'},
+ {id:'8',title:'Mars',description:'Planète du système solaire',rarity:'SR',price:180,image:'https://upload.wikimedia.org/wikipedia/commons/0/02/OSIRIS_Mars_true_color.jpg'}
+];
+function createAuction(c,bot=randomBot(),price=null){
+ let start=price||Math.max(5,Math.round(cardPrice(c)*(0.65+Math.random()*0.5)));
+ db.auctions.push({id:Date.now()+Math.random(),card:c,seller:bot,current:start,start,buyer:null,bids:0,end:Date.now()+Math.floor((3+Math.random()*8)*60000),history:[]});
+}
+function seedMarket(){
+ if(db.auctions.length)return;
+ let cards=[...defaultCards,...defaultCards,...defaultCards];
+ cards.forEach((c,i)=>createAuction(c,bots[i%bots.length],Math.round(c.price*(.65+Math.random()*.4))));
+ for(let i=0;i<8;i++)createAuction(randomCard());
+ save();
+}
+function auctionHTML(a){
+ let remaining=Math.max(0,a.end-Date.now());
+ return `<div class="auction"><div class="cardimg">${imageHTML(a.card)}<span class="tag">${a.card.rarity}</span></div>
+ <div class="auctionbody"><h3>${esc(a.card.title)}</h3>
+ <div class="auctionmeta"><span>Vendeur : ${esc(a.seller)} <span class="bot">BOT</span></span><span class="timer">${timeText(remaining)}</span></div>
+ <div class="sectionhead"><span style="font-size:11px;color:var(--muted)">Enchère actuelle</span><strong class="price">${fmt(a.current)} WB</strong></div>
+ <div class="auctionmeta"><span>${a.bids} enchère(s)</span><span>${a.buyer?'Par '+esc(a.buyer):'Aucun acheteur'}</span></div>
+ <div class="bidline"><input id="bid-${a.id}" type="number" min="${a.current+1}" placeholder="${a.current+1}"><button class="btn" onclick="placeBid('${a.id}')">Enchérir</button></div>
+ </div></div>`;
+}
+function timeText(ms){
+ if(ms<=0)return 'Terminée';
+ let s=Math.floor(ms/1000);return Math.floor(s/60)+'m '+s%60+'s';
+}
+function renderMarket(){
+ let q=($('marketSearch')?.value||'').toLowerCase();
+ let list=db.auctions.filter(a=>a.end>Date.now()&&a.card.title.toLowerCase().includes(q));
+ let sort=$('marketSort')?.value||'ending';
+ if(sort==='price')list.sort((a,b)=>a.current-b.current);
+ if(sort==='high')list.sort((a,b)=>b.current-a.current);
+ if(sort==='ending')list.sort((a,b)=>a.end-b.end);
+ $('marketAuctions').innerHTML=list.length?list.map(auctionHTML).join(''):'<div class="empty">Aucune enchère disponible.</div>';
+}
+function placeBid(id){
+ let a=db.auctions.find(x=>String(x.id)===String(id));if(!a||a.end<Date.now())return notify('Cette enchère est terminée.');
+ let inp=$('bid-'+id),amount=Math.floor(Number(inp.value));
+ if(!amount||amount<=a.current)return notify('Ton enchère doit être supérieure au prix actuel.');
+ if(amount>db.money)return notify('Tu ne possèdes pas assez de WikiBidous.');
+ db.money-=amount;
+ a.current=amount;a.buyer=db.username;a.bids++;a.history.push({name:db.username,amount});
+ db.myBids.push({id:a.id,amount});
+ db.history.unshift(`Enchère sur ${a.card.title} · ${fmt(amount)} WB`);
+ db.transactions++;save();renderMarket();notify('Enchère enregistrée !');
+}
+function openSell(){
+ if(!Object.keys(db.collection).length)return notify('Tu ne possèdes aucune carte à vendre.');
+ $('modalTitle').textContent='Mettre une carte aux enchères';
+ let options=Object.entries(db.collection).map(([id,n])=>{
+ let c=catalogue.find(x=>x.id===id)||{id,title:'Carte '+id};
+ return `<option value="${id}">${esc(c.title)} (${n})</option>`;
+ }).join('');
+ $('modalContent').innerHTML=`
+ <div class="formgroup"><label>Carte à vendre</label><select id="sellCard">${options}</select></div>
+ <div class="formgroup"><label>Prix de départ en WB</label><input type="number" id="sellPrice" value="100" min="1"></div>
+ <button class="btn" onclick="sellCard()">Mettre en vente</button>
+ <p class="notice">Une seule carte sera mise en vente. Tu ne pourras pas l'utiliser pendant l'enchère.</p>`;
+ $('modal').classList.add('show');
+}
+function sellCard(){
+ let id=$('sellCard').value,price=Math.floor(Number($('sellPrice').value));
+ if(!price||price<1)return notify('Prix incorrect.');
+ if(!db.collection[id])return;
+ let c=catalogue.find(x=>x.id===id)||{id,title:'Carte '+id,rarity:'C',price:8};
+ db.collection[id]--;if(!db.collection[id])delete db.collection[id];
+ createAuction(c,db.username,price);
+ db.auctions.at(-1).mine=true;
+ db.history.unshift(`Mise en vente : ${c.title} · ${fmt(price)} WB`);
+ save();closeModal();renderMarket();notify('Ta carte est en vente !');
+}
+function simulateBots(){
+ let active=db.auctions.filter(a=>a.end>Date.now());
+ active.forEach(a=>{
+  if(Math.random()<.20){
+   let bot=randomBot();
+   if(bot===a.buyer||bot===a.seller)return;
+   let increase=Math.max(1,Math.ceil(a.current*(.04+Math.random()*.13)));
+   a.current+=increase;a.buyer=bot;a.bids++;
+   a.history.push({name:bot,amount:a.current});
+  }
+ });
+ let expired=db.auctions.filter(a=>a.end<=Date.now()&&!a.done);
+ expired.forEach(a=>{
+  a.done=true;
+  if(a.buyer===db.username){
+   addCard(a.card);db.history.unshift(`Enchère gagnée : ${a.card.title} · ${fmt(a.current)} WB`);
+   notify('Tu as gagné une enchère : '+a.card.title);
+  }else if(a.mine&&a.buyer){
+   db.money+=a.current;db.history.unshift(`Vente terminée : ${a.card.title} · ${fmt(a.current)} WB`);
+  }
+  db.transactions++;
+ });
+ db.auctions=db.auctions.filter(a=>!a.done);
+ if(db.auctions.length<10){
+  for(let i=0;i<3;i++)createAuction(randomCard());
+ }
+ save();
+ if($('market').classList.contains('active'))renderMarket();
+ renderHomeAuctions();
+}
+function openPack(){
+ let chosen=[];
+ let pool=[...catalogue,...defaultCards];
+ if(!pool.length)pool=defaultCards;
+ for(let i=0;i<5;i++){
+  let c={...pool[Math.floor(Math.random()*pool.length)]};
+  let chance=Math.random();
+  if(chance<.005)c.rarity='L';
+  else if(chance<.03)c.rarity='UR';
+  else if(chance<.12)c.rarity='SR';
+  c.price=rarity(c.rarity).price;
+  chosen.push(c);
+  addCard(c);
+ }
+ db.packs++;db.history.unshift('Ouverture d’un paquet gratuit');
+ $('lastDiscovery').textContent=chosen[0].title;
+ $('packResults').innerHTML=chosen.map(cardHTML).join('');
+ save();notify('5 nouvelles cartes découvertes !');
+}
+function renderRanking(){
+ let fake=bots.map((name,i)=>({name,score:Math.floor(15000/(i+1)+Math.random()*1000)}));
+ fake.push({name:db.username,score:Object.values(db.collection).reduce((a,b)=>a+b,0)*1000+db.money/10,me:true});
+ fake.sort((a,b)=>b.score-a.score);
+ $('leaderboard').innerHTML=fake.map((p,i)=>`<div class="leader"><div class="rank">${i+1}</div><div class="avatar">${p.name[0]}</div><div style="flex:1"><strong>${esc(p.name)}</strong>${p.me?' <span class="bot">TOI</span>':' <span class="bot">BOT</span>'}</div><strong>${fmt(p.score)} pts</strong></div>`).join('');
+}
+function renderProfile(){
+ $('username').value=db.username;
+ $('history').innerHTML=db.history.slice(0,50).map(x=>`<div class="rowitem"><div class="grow"><strong>${esc(x)}</strong></div></div>`).join('')||'<div class="empty">Aucune transaction.</div>';
+}
+function saveProfile(){
+ let n=$('username').value.trim();
+ if(n.length<2)return notify('Pseudonyme trop court.');
+ db.username=n;save();notify('Profil modifié.');
+}
+function closeModal(){$('modal').classList.remove('show')}
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
+function renderHomeAuctions(){
+ let a=db.auctions.filter(x=>x.end>Date.now()).slice(0,3);
+ $('homeAuctions').innerHTML=a.map(auctionHTML).join('')||'<div class="empty">Aucune enchère.</div>';
+}
+function renderHome(){
+ let cards=[...defaultCards,...catalogue].slice(0,8);
+ $('homeCards').innerHTML=cards.map(cardHTML).join('');
+ renderHomeAuctions();
+}
+function initialize(){
+ catalogue=[...defaultCards];
+ seedMarket();
+ renderHome();updateStats();renderMarket();renderCollection();
+ searchCards();
+ setInterval(()=>{
+  simulateBots();
+  if($('market').classList.contains('active'))renderMarket();
+ },5000);
+}
+initialize();
+</script>
+</body>
+</html>
